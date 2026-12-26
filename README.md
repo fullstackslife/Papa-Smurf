@@ -23,10 +23,12 @@ The raw story is the record and is never edited. Crafting happens in a separate 
 
 ## How a story becomes a post
 
-1. Papa submits a story through the intake
-2. The story is put into a story packet: the raw story, then the details, then a crafted draft
+1. Papa submits a story through the intake at `intake.html`
+2. The story is put into a story packet (`docs/story-packet.md`): the raw story, then the details, then a crafted draft
 3. Papa approves the draft
 4. The finished piece is posted here
+
+The intake sends to the form endpoint set in `INTAKE_ENDPOINT` at the top of the script in `intake.html` (left empty for now). While it is empty, the intake opens the visitor's email app with the story filled in for `brian@fullstacks.live` and the subject `Papa story intake`.
 
 ## Site
 
