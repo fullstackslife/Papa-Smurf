@@ -172,9 +172,22 @@ function renderStory(record, blob) {
   return parts.join("\n");
 }
 
+async function listAllStories() {
+  const blobs = [];
+  let cursor;
+  do {
+    const page = cursor
+      ? await list({ prefix: STORY_PREFIX, limit: 1000, cursor: cursor })
+      : await list({ prefix: STORY_PREFIX, limit: 1000 });
+    blobs.push(...page.blobs);
+    cursor = page.cursor;
+  } while (cursor);
+  return blobs;
+}
+
 async function loadStories() {
-  const result = await list({ prefix: STORY_PREFIX, limit: 1000 });
-  const ordered = result.blobs.slice().sort(function (a, b) {
+  const all = await listAllStories();
+  const ordered = all.sort(function (a, b) {
     return new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime();
   });
   const newest = ordered.slice(0, MAX_STORIES);
