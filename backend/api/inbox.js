@@ -134,7 +134,12 @@ function renderStory(record, blob) {
   const hasName =
     typeof record.story_name === "string" && record.story_name.trim().length > 0;
   const title = hasName ? record.story_name.trim() : "Untitled story";
-  const parts = ["<article class=\"story\">"];
+  const pathname = typeof blob.pathname === "string" ? blob.pathname : "";
+  const parts = [
+    pathname
+      ? "<article class=\"story\" data-pathname=\"" + escapeHtml(pathname) + "\">"
+      : "<article class=\"story\">"
+  ];
 
   parts.push("<h2>" + escapeHtml(title) + "</h2>");
 
