@@ -133,7 +133,7 @@
   .thanks:focus { outline: none; }
   .thanks h2 { margin: 0 0 10px; font-family: Georgia, "Times New Roman", serif; font-size: 1.7rem; line-height: 1.2; color: var(--ink); }
   .thanks p { margin: 0 0 12px; color: var(--muted); }
-  .thanks-links { display: grid; gap: 2px; margin: 16px 0 0 !important; }
+  .thanks .thanks-links { display: grid; gap: 2px; margin: 16px 0 0; }
   .thanks-links a { color: var(--gold); font-weight: 700; display: inline-block; padding: 8px 0; }
   [hidden] { display: none !important; }
   @media (min-width: 640px) {
@@ -163,8 +163,8 @@
 
     <div class="field">
       <label for="story">The story</label>
-      <textarea id="story" name="story" rows="10" required aria-required="true" aria-describedby="story-alert" placeholder="Tell it how you would tell it. Start wherever you want."></textarea>
       <p class="field-alert" id="story-alert" role="alert" hidden>Write your story first. Then tap Send story.</p>
+      <textarea id="story" name="story" rows="10" required aria-required="true" aria-describedby="story-alert" placeholder="Tell it how you would tell it. Start wherever you want."></textarea>
     </div>
 
     <div class="field">
@@ -219,7 +219,9 @@
 <script>
   // ============================================================
   // CONFIG: Paste your form endpoint URL between the quotes.
-  // Leave it empty ("") to use the email fallback.
+  // Use an endpoint that accepts a normal browser form POST
+  // (multipart/form-data) from this site and lets the page read
+  // the response. Leave it empty ("") to use the email fallback.
   // ============================================================
   const INTAKE_ENDPOINT = "";
 
@@ -228,6 +230,16 @@
 
     const INTAKE_EMAIL = "brian@fullstacks.live";
     const INTAKE_SUBJECT = "Papa story intake";
+
+    const FIELDS = [
+      { name: "story", heading: "The story:" },
+      { name: "when_where", heading: "When and where did it happen?" },
+      { name: "people", heading: "Who else was in it?" },
+      { name: "wrong_or_right", heading: "What went wrong, or what went right?" },
+      { name: "learned", heading: "What did you learn from it?" },
+      { name: "philosophy", heading: "Your philosophy for the day:" },
+      { name: "story_name", heading: "Your name for this story:" }
+    ];
 
     const form = document.getElementById("intake-form");
     const storyField = document.getElementById("story");
@@ -244,19 +256,12 @@
 
     function readValues() {
       const data = new FormData(form);
-      function get(name) {
-        const value = data.get(name);
-        return typeof value === "string" ? value : "";
-      }
-      return {
-        story: get("story"),
-        when_where: get("when_where"),
-        people: get("people"),
-        wrong_or_right: get("wrong_or_right"),
-        learned: get("learned"),
-        philosophy: get("philosophy"),
-        story_name: get("story_name")
-      };
+      const values = {};
+      FIELDS.forEach(function (field) {
+        const value = data.get(field.name);
+        values[field.name] = typeof value === "string" ? value : "";
+      });
+      return values;
     }
 
     function orBlank(value) {
@@ -264,28 +269,10 @@
     }
 
     function buildEmailText(values) {
-      return [
-        "The story:",
-        values.story,
-        "",
-        "When and where did it happen?",
-        orBlank(values.when_where),
-        "",
-        "Who else was in it?",
-        orBlank(values.people),
-        "",
-        "What went wrong, or what went right?",
-        orBlank(values.wrong_or_right),
-        "",
-        "What did you learn from it?",
-        orBlank(values.learned),
-        "",
-        "Your philosophy for the day:",
-        orBlank(values.philosophy),
-        "",
-        "Your name for this story:",
-        orBlank(values.story_name)
-      ].join("\r\n");
+      return FIELDS.map(function (field) {
+        const value = field.name === "story" ? values[field.name] : orBlank(values[field.name]);
+        return field.heading + "\r\n" + value;
+      }).join("\r\n\r\n");
     }
 
     function buildMailto(values) {
@@ -294,18 +281,9 @@
         "&body=" + encodeURIComponent(buildEmailText(values));
     }
 
-    function prepareEmailLink(values) {
-      emailLink.href = buildMailto(values);
-    }
-
     function showStatus(message, linkLabel) {
       statusText.textContent = message;
-      if (linkLabel) {
-        emailLink.textContent = linkLabel;
-        emailLink.hidden = false;
-      } else {
-        emailLink.hidden = true;
-      }
+      emailLink.textContent = linkLabel;
       statusBox.hidden = false;
       statusBox.focus();
       if (typeof statusBox.scrollIntoView === "function") {
@@ -314,7 +292,7 @@
     }
 
     function openMailApp(values) {
-      prepareEmailLink(values);
+      emailLink.href = buildMailto(values);
       showStatus(
         "Your email app is opening now. Your story is in a new email to " +
           INTAKE_EMAIL + " with the subject \"" + INTAKE_SUBJECT + "\". " +
@@ -351,13 +329,9 @@
 
       const payload = new FormData();
       payload.append("_subject", INTAKE_SUBJECT);
-      payload.append("story", values.story);
-      payload.append("when_where", values.when_where);
-      payload.append("people", values.people);
-      payload.append("wrong_or_right", values.wrong_or_right);
-      payload.append("learned", values.learned);
-      payload.append("philosophy", values.philosophy);
-      payload.append("story_name", values.story_name);
+      FIELDS.forEach(function (field) {
+        payload.append(field.name, values[field.name]);
+      });
       payload.append("submitted_from", window.location.href);
       payload.append("submitted_at", new Date().toISOString());
 
@@ -379,7 +353,7 @@
       } catch (problem) {
         sendButton.disabled = false;
         sendButton.textContent = "Send story";
-        prepareEmailLink(values);
+        emailLink.href = buildMailto(values);
         showStatus(
           "We could not send your story just now. Your words are still here on this page. " +
             "Tap Send story to try again, or send it by email instead.",

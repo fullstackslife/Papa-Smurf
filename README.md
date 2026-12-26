@@ -28,7 +28,7 @@ The raw story is the record and is never edited. Crafting happens in a separate 
 3. Papa approves the draft
 4. The finished piece is posted here
 
-The intake sends to the form endpoint set in `INTAKE_ENDPOINT` at the top of the script in `intake.html` (left empty for now). While it is empty, the intake opens the visitor's email app with the story filled in for `brian@fullstacks.live` and the subject `Papa story intake`.
+The intake sends a browser form POST (multipart/form-data) to the form endpoint set in `INTAKE_ENDPOINT` at the top of the script in `intake.html` (left empty for now). Use an endpoint that accepts a form POST from this site and lets the page read the response. While `INTAKE_ENDPOINT` is empty, the intake opens the visitor's email app with the story filled in for `brian@fullstacks.live` and the subject `Papa story intake`.
 
 ## Site
 
