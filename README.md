@@ -15,7 +15,7 @@ Two principles run through all of it:
 1. Memories are the best currency. Money comes and goes. A life actually lived, and the memories from it, good and bad, are what you keep.
 2. You cannot give advice you have not lived. Real counsel comes from people who went through hard times and turned it around.
 
-## How the intake works
+## How a story becomes a post
 
 Papa opens the intake at `intake.html` from the "Tell a story, Papa" button on the home page. It is one page, made for a phone. No account, no login, nothing to install.
 

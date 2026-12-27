@@ -7,6 +7,10 @@ One packet per raw submission. This is where a story goes from Papa's words to a
 > - Crafting happens only in the draft section.
 > - Nothing publishes without Papa's approval checked.
 
+**Title:** [Story name, or "Untitled story" if Papa gave none]
+
+**Date received:** [Date the story was received]
+
 ## Papa's raw story (word for word, never edited)
 
 Paste the story exactly as Papa sent it. Keep his spelling, grammar, line breaks, and punctuation. Do not add, fix, or remove anything.
@@ -28,6 +32,10 @@ Paste the story exactly as Papa sent it. Keep his spelling, grammar, line breaks
 1.
 2.
 3.
+
+## What went wrong or what went right
+
+[From the submission. Write "Not given" if Papa left it blank. Do not fill it in from guesses.]
 
 ## The philosophy line
 
